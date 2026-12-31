@@ -1,5 +1,3 @@
-import javax.naming.OperationNotSupportedException;
-import javax.swing.text.View;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -17,11 +15,12 @@ public class Main {
 
         while(Editor){
                 System.out.print(Header + OnLine + " | ");
+                if (!Scan.hasNextLine()) break;
                 String Line = Scan.nextLine();
 
 
             //FOR ADDITION OF LINE & CODEBASE
-            if (Line != "" && !Line.equals(":r") && !Line.equals(":wq") && !Line.equals(":vw") && !Line.equals(":ed")) {
+            if (!Line.trim().isEmpty() && !Line.equals(":r") && !Line.equals(":wq") && !Line.equals(":vw") && !Line.equals(":ed")) {
                 CodeList.add(Line);
                 OnLine += 1;
             }
@@ -48,10 +47,23 @@ public class Main {
             if(Line.equals(":ed")){ //EDIT PREV CODE
                 System.out.println("EDITING PREV LINE...");
                 System.out.println("Enter Line Number To Hop: ");
-                int LineNumber = Scan.nextInt();
+                if (!Scan.hasNextLine()) break;
+                String LineNumberInput = Scan.nextLine().trim();
+                int LineNumber;
+                try {
+                    LineNumber = Integer.parseInt(LineNumberInput);
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid line number: " + LineNumberInput);
+                    continue;
+                }
+                if (LineNumber < 0 || LineNumber >= CodeList.size()) {
+                    System.out.println("Line number out of range: " + LineNumber);
+                    continue;
+                }
                 System.out.println("Current Line["+LineNumber+"]"+" State Is: "+CodeList.get(LineNumber));
                 System.out.println("Now Edit Below, Press Enter To Finalise:");
-                String NewEdit = Scan.next(); // THIS CAUSE TROUBLE WITH " "
+                if (!Scan.hasNextLine()) break;
+                String NewEdit = Scan.nextLine();
                 System.out.println("SAVING..");
                 CodeList.set(LineNumber, NewEdit);
                 System.out.println("Updated Code Base: ");
